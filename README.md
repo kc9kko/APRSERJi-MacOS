@@ -4,7 +4,7 @@
 
 Native APRS station map, two-way messaging and beaconing for iPhone, iPad and Mac.
 
-This edition integrates [JP Watters' (KC9KKO) APRSERJi fork](https://github.com/jpwatters/APRSERJi). It includes a station list, weather and object display, beaconing with GeniusBeaconing and SmartBeaconing, radio ports (network TNCs on every device; serial, Bluetooth Classic and Bluetooth LE TNCs on the Mac) with an IGate and digipeater, routed two-way messaging, objects and scheduled bulletins, telemetry, a weather station with Tempest and CWOP support, satellite tracking, map layers, offline maps, WHO-IS callsign lookups, multi-area receive ranges and Keychain passcode storage — including the features of KJ4DXK's Windows [APRSERJ64](https://github.com/kj4dxk/APRSERJ64). Many of these follow KJ4ERJ's [APRSISCE/32](https://aprsisce.wikidot.com/start). The SwiftUI app runs on the same pinned Kotlin [aprs-core](https://github.com/kj4dxk/aprs-core) engine as APRSERJ64 on Windows and APRSERJa on Android, which provides the APRS-IS session, packet decoding, beacon policy, KISS/AGWPE codecs, and SQLite chat and outbox logic. See the [cross-platform audit and Apple architecture](https://github.com/jpwatters/APRSERJi/blob/main/docs/architecture.md), and [docs/APRSERJi.pdf](https://github.com/jpwatters/APRSERJi/blob/main/docs/APRSERJi.pdf) for the full change summary and source listings.
+This edition integrates [JP Watters' (KC9KKO) APRSERJi fork](https://github.com/jpwatters/APRSERJi). It includes a station list, weather and object display, beaconing with GeniusBeaconing and SmartBeaconing, radio ports (network TNCs on every device; serial, Bluetooth Classic and Bluetooth LE TNCs on the Mac) with an IGate and digipeater, routed two-way messaging, objects and scheduled bulletins, telemetry, a weather station with Tempest and CWOP support, satellite tracking, map layers, offline maps, WHO-IS callsign lookups, multi-area receive ranges and portable TOML passcode storage — including the features of KJ4DXK's Windows [APRSERJ64](https://github.com/kj4dxk/APRSERJ64). Many of these follow KJ4ERJ's [APRSISCE/32](https://aprsisce.wikidot.com/start). The SwiftUI app runs on the same pinned Kotlin [aprs-core](https://github.com/kj4dxk/aprs-core) engine as APRSERJ64 on Windows and APRSERJa on Android, which provides the APRS-IS session, packet decoding, beacon policy, KISS/AGWPE codecs, and SQLite chat and outbox logic. See the [cross-platform audit and Apple architecture](https://github.com/jpwatters/APRSERJi/blob/main/docs/architecture.md), and [docs/APRSERJi.pdf](https://github.com/jpwatters/APRSERJi/blob/main/docs/APRSERJi.pdf) for the full change summary and source listings.
 
 [Windows · APRSERJ64](https://github.com/kj4dxk/APRSERJ64) · [Android · APRSERJa](https://github.com/kj4dxk/APRSERJa)
 
@@ -14,7 +14,7 @@ This edition integrates [JP Watters' (KC9KKO) APRSERJi fork](https://github.com/
 2. To send messages and beacons, select **Enable sending** and enter your APRS-IS passcode. Connections without a passcode are receive-only.
 3. Select **Connect**. The status changes to **Verified** when the server accepts the passcode; the line under it shows the server's login response.
 
-Once the server verifies a passcode, the app saves it in the system Keychain (encrypted, one entry per base callsign, never re-prompted on a signed Mac build) and uses it on later connections. Type a new passcode to replace it after it verifies, or select **Forget** to remove it. With a verified passcode saved, the app connects by itself 15 seconds after launch: click the countdown to pause or resume it, **Connect now** to skip the wait, or **Cancel** to stay offline.
+APRSERJi stores the station passcode in plaintext in `settings.toml`. Use **Save** or **Connect** to record a new passcode, or **Forget** to remove it. A station with auto-connect enabled begins connecting after a 15-second countdown.
 
 ## A tour of APRSERJi
 
@@ -54,7 +54,7 @@ NWS warnings for your location from api.weather.gov, APRS bulletins heard in you
 
 Everything about your own station, on one scrolling page:
 
-1. **Connection and beacon**: callsign, server and passcode (kept in the Keychain), then beacon on/off with its status, position source and grid, symbol, comment and timing, and the report format (Mic-E, compressed, precision, timestamp, course/speed, altitude).
+1. **Connection and beacon**: callsign, server and passcode (kept in settings.toml), then beacon on/off with its status, position source and grid, symbol, comment and timing, and the report format (Mic-E, compressed, precision, timestamp, course/speed, altitude).
 2. **Status and telemetry**: a scheduled status report, and your own telemetry channels (packets heard, digipeated and gated, messages) with names, units and scaling.
 3. **Radio ports, IGate, GPS and weather station**: add a port or find network KISS TNCs, choose what gets gated to RF, pick the GPS source (Location Services, serial NMEA, network NMEA or gpsd), turn on the virtual radio that CAT programs can talk to (on the Mac from this Mac; on iPhone and iPad from the local network) with its channel list, and choose a weather station source such as a Tempest.
 4. **Weather reports, automatic answers and services**: send your weather as your station or an object and upload it to CWOP; answer APRS queries, send an away message, run a QRU object server or an information kiosk; set backup APRS-IS servers and station-history retention; and run a local APRS-IS server, UDP input or a syslog copy for other programs.
@@ -252,7 +252,7 @@ Use host `127.0.0.1` when the modem runs on the same Mac, or the modem computer'
 - **Setup → APRS-IS and history** offers an optional receive-only regional feed, plus restoration of recent archived positions. Archived positions age out by reception time.
 - **Connection settings** can load the callsign, APRS-IS endpoint and fixed coordinates from an APRSIS32 station XML file. Review the settings before connecting. **Imported layers** accepts local APRS .pos files.
 - The AEA PK-88 profile uses the Windows KISS startup sequence. Verify this profile on your hardware before air use.
-- **Setup → Portable settings** exchanges `settings.toml` with APRSERJ64 while keeping Apple’s native preferences and Keychain. See [Moving settings between Apple and Windows](https://github.com/jpwatters/APRSERJi/blob/main/docs/settings-interchange.md).
+- **Setup → Portable settings** exchanges `settings.toml` with APRSERJ64, including the station passcode. See [Moving settings between Apple and Windows](https://github.com/jpwatters/APRSERJi/blob/main/docs/settings-interchange.md).
 
 ## Build on a Mac
 
@@ -268,7 +268,7 @@ open APRSERJi.xcodeproj
 
 Run `xcodegen generate` again after adding files, and the Gradle step after changing Kotlin code. The build reads the shared core directly from the pinned submodule. To pick up KJ4DXK's changes from kj4dxk/APRSERJi, run `./sync-upstream.sh`, then `./push.sh`.
 
-**Signing.** `project.yml` signs with team `7Q943H255L` and bundle ID `com.kc9kko.APRSERJi` (Watch: `com.kc9kko.APRSERJi.watchkitapp`), and gives the Mac app a `keychain-access-groups` entitlement so the saved passcode is never re-prompted. To build under your own Apple developer account, change `DEVELOPMENT_TEAM`, the app and Watch `PRODUCT_BUNDLE_IDENTIFIER` values, `WKCompanionAppBundleIdentifier` and the entitlement's bundle ID in `project.yml`, then run `xcodegen generate`.
+**Signing.** `project.yml` signs with team `7Q943H255L` and bundle ID `com.kc9kko.APRSERJi` (Watch: `com.kc9kko.APRSERJi.watchkitapp`), and gives the Mac app a `keychain-access-groups` entitlement (an older passcode saved in the Keychain moves to settings.toml). To build under your own Apple developer account, change `DEVELOPMENT_TEAM`, the app and Watch `PRODUCT_BUNDLE_IDENTIFIER` values, `WKCompanionAppBundleIdentifier` and the entitlement's bundle ID in `project.yml`, then run `xcodegen generate`.
 
 - **Mac**: select the **APRSERJi-macOS** scheme and **My Mac**, then **Run**. Targets macOS 14 or later.
 - **iPhone or iPad Simulator**: select **APRSERJi-iOS** and a simulator, then **Run**.
@@ -278,7 +278,7 @@ Signed and notarized Mac releases (a disk image with the app, the tour and these
 
 ## Data sources
 
-APRS-IS servers (default `rotate.aprs2.net`), map tiles from the pdeffenb server or OpenStreetMap, NWS alerts and zone outlines from [api.weather.gov](https://www.weather.gov/documentation/services-web-api), NEXRAD radar tiles from [Iowa Environmental Mesonet](https://mesonet.agron.iastate.edu/ogc/), state and county boundaries and roads from the U.S. Census Bureau ([TIGERweb](https://tigerweb.geo.census.gov/) and [TIGER/Line](https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.html) files), satellite elements from [CelesTrak](https://celestrak.org), device identification from [aprs-deviceid](https://github.com/aprsorg/aprs-deviceid) (© OH7LZB, CC BY-SA 2.0), Tempest readings from [WeatherFlow](https://weatherflow.github.io/Tempest/api/), callsign data from [callook.info](https://callook.info), [HamDB](https://hamdb.org) and the [FCC ULS](https://www.fcc.gov/uls/transactions/daily-weekly) amateur database. Your passcode stays in the Keychain; chat history, GPS tracks, map tiles and the FCC database stay on the device.
+APRS-IS servers (default `rotate.aprs2.net`), map tiles from the pdeffenb server or OpenStreetMap, NWS alerts and zone outlines from [api.weather.gov](https://www.weather.gov/documentation/services-web-api), NEXRAD radar tiles from [Iowa Environmental Mesonet](https://mesonet.agron.iastate.edu/ogc/), state and county boundaries and roads from the U.S. Census Bureau ([TIGERweb](https://tigerweb.geo.census.gov/) and [TIGER/Line](https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.html) files), satellite elements from [CelesTrak](https://celestrak.org), device identification from [aprs-deviceid](https://github.com/aprsorg/aprs-deviceid) (© OH7LZB, CC BY-SA 2.0), Tempest readings from [WeatherFlow](https://weatherflow.github.io/Tempest/api/), callsign data from [callook.info](https://callook.info), [HamDB](https://hamdb.org) and the [FCC ULS](https://www.fcc.gov/uls/transactions/daily-weekly) amateur database. Your passcode is kept in settings.toml on the device, and chat history, GPS tracks, map tiles and the FCC database stay on the device.
 
 ## License and credits
 
